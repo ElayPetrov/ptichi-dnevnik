@@ -23,10 +23,25 @@ try:
   check('X1 the bird card: „Сутрин обикновено го срещаш … след изгрева.“', pg.inner_text('.sunl').startswith('Сутрин обикновено го срещаш '), True)
   check('X2 ...and nothing on the card sticks out past a 340 px screen (long place names included)', wide(), False)
   pg.click('[data-spback]');pg.wait_for_timeout(100)
-  check('X3 Видове starts with „Моите · 2 / Всички · 413 / 🌳 Дървото / 🎓 Уроци“', pg.evaluate("[...document.querySelectorAll('.lifetabs button')].map(b=>b.textContent)"), ['Моите · 2','Всички · 413','🌳 Дървото','🎓 Уроци'])
+  check('X3 Видове starts with „Моите · 2 / Всички · 423 / 🌳 Дървото / 🎓 Уроци“ - the 3 birds kept apart are not in the count', pg.evaluate("[...document.querySelectorAll('.lifetabs button')].map(b=>b.textContent)"), ['Моите · 2','Всички · 423','🌳 Дървото','🎓 Уроци'])
   pg.click('[data-lifeall="1"]');pg.wait_for_timeout(200)
-  check('X4 „Всички видове“: every species, by group with counts, a tick on the ones you have', (pg.locator('.asp').count(),pg.locator('.asp.got').count(),pg.inner_text('[data-alf="Грабливи птици"] small')), (413,2,'0 / 37'))
-  check('X5 ...plain names, no pictures; rare ones marked', (pg.locator('.allsp img').count(),pg.locator('.asp .rr').count()), (0,73))
+  check('X4 „Всички видове“: every species (423 by group, 3 apart), by group with counts, a tick on the ones you have', (pg.locator('.asp').count(),pg.locator('.asp.got').count(),pg.inner_text('[data-alf="Грабливи птици"] small')), (426,2,'0 / 37'))
+  check('X5 ...plain names, no pictures; rare ones marked (83 - the 10 new ones in the groups too; the fold of 3 says it once)', (pg.locator('.allsp img').count(),pg.locator('.asp .rr').count()), (0,83))
+  lt=pg.evaluate("""(()=>{const F=[...document.querySelectorAll('#view .bdfold')],b=F[F.length-1],box=b.nextElementSibling,inG=(g,re)=>[...document.querySelector('[data-alf="'+g+'"]').nextElementSibling.querySelectorAll('.asp')].some(r=>re.test(r.textContent));
+    return [b.dataset.alf,b.querySelector('small').textContent,b.getAttribute('aria-expanded'),box.style.display,box.querySelectorAll('.asp').length,
+      FAMS.some(g=>document.querySelector('[data-alf="'+g+'"]')&&inG(g,/Голяма гургулица|Науманов дрозд|Ръждивоопашата сврачка/)),inG('Коприварчеви',/Тъмен певец/),inG('Дъждосвирцови птици',/Сибирска булка/)]})()""")
+  check('X5b the 3 birds kept apart: their own small fold at the very bottom, „Извън списъка 0 / 3“, closed, none of them inside the groups; the other 10 new ones sit in their groups (Тъмен певец in Коприварчеви, Сибирска булка in Дъждосвирцови)', lt, ['Извън списъка','0 / 3','false','none',3,False,True,True])
+  pg.click('[data-alf="Извън списъка"]');pg.wait_for_timeout(80)
+  op=pg.evaluate("(b=>[b.getAttribute('aria-expanded'),b.nextElementSibling.querySelector('.lte').textContent,[...b.nextElementSibling.querySelectorAll('.asp')].map(r=>r.textContent)])(document.querySelector('[data-alf=\"Извън списъка\"]'))")
+  check('X5c ...it opens like a group, with one line on what they are, A to Я', op, ['true','Случайни гости, наблюдавани в България - стоят отделно и не се броят във „Всички“.',['Голяма гургулица','Науманов дрозд','Ръждивоопашата сврачка']])
+  pg.click('[data-alf="Извън списъка"]');pg.wait_for_timeout(80)
+  pg.fill('#q','науманов');pg.wait_for_timeout(150)
+  se=pg.evaluate("[[...document.querySelectorAll('#view .bdfold')].map(b=>b.dataset.alf+' '+b.getAttribute('aria-expanded')),document.querySelectorAll('#view .asp').length,!!document.querySelector('#view .empty')]")
+  pg.locator('.asp .nmlink',has_text='Науманов дрозд').click();pg.wait_for_timeout(200)
+  vt=pg.inner_text('#view')
+  check('X5d searching finds one of them in its fold (opened, nothing else), and a tap opens its card like any bird’s',
+    (se,'Още нямаш сигурни наблюдения на този вид.' in vt,'Turdus naumanni' in vt), ([['Извън списъка true'],1,False],True,True))
+  pg.click('[data-spback]');pg.wait_for_timeout(150);pg.fill('#q','');pg.wait_for_timeout(150)
   pg.click('[data-alf="Чайки"]');pg.wait_for_timeout(80)   # families fold since 2026-11-03.2
   pg.locator('.asp .nmlink',has_text='Сребриста чайка').click();pg.wait_for_timeout(200)
   check('X6 tapping a species you don’t have opens its card (photo, sounds, links)', 'Още нямаш сигурни наблюдения на този вид.' in pg.inner_text('#view'), True)

@@ -44,7 +44,7 @@ try:
   won=pg.evaluate("(()=>{const c=document.querySelector('[data-bid=\"f:Козодои\"]');return [c.querySelector('.bdt').textContent,c.className.includes('t3')]})()")
   check('F16 a won single badge says „спечелена“ with the gold ring; the section stays open', (won,pg.evaluate("JSON.parse(localStorage.getItem('bird-journal-bdfold')).fam1")), (['спечелена',True],True))
   pg.click('.tab[data-v="life"]');pg.wait_for_timeout(150);pg.click('[data-lifeall="1"]');pg.wait_for_timeout(200)
-  check('F17 „Всички видове“: each family folds, folded at first, with its count', (pg.locator('[data-alf]').count(),pg.evaluate("[...document.querySelectorAll('[data-alf]+.allsp')].filter(x=>x.style.display!=='none').length"),pg.inner_text('[data-alf="Чайки"] small')), (41,0,'1 / 18'))
+  check('F17 „Всички видове“: each family folds, folded at first, with its count - plus the fold „Извън списъка“ at the bottom', (pg.locator('[data-alf]').count(),pg.evaluate("[...document.querySelectorAll('[data-alf]+.allsp')].filter(x=>x.style.display!=='none').length"),pg.inner_text('[data-alf="Чайки"] small'),pg.evaluate("[...document.querySelectorAll('[data-alf]')].pop().dataset.alf")), (42,0,'1 / 18','Извън списъка'))
   pg.click('[data-alf="Чайки"]');pg.wait_for_timeout(80)
   check('F18 ...tapping opens it', pg.evaluate("document.querySelector('[data-alf=\"Чайки\"]+.allsp').style.display"), '')
   check('F19 no page errors', errs, [])

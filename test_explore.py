@@ -51,8 +51,8 @@ try:
   check('E1 Карта offers „Изследвай“ even with no records of your own (the personal map stays first)', pg.evaluate("[...document.querySelectorAll('[data-mm]')].map(b=>b.textContent)"), ['Моята карта','Атлас','Изследвай'])
   pg.evaluate("OBS.push({id:7,date:'%s',time:'08:00',place:'Тюлбето',count:'',bg:'Кос',en:'',la:'',fam:'',note:'',h:0,s:1,p:0,beh:[],geo:'42.62000,25.40000',photo:null});save()"%T)
   pg.click('[data-mm="gbif"]');pg.wait_for_timeout(1500)
-  check('E2 a map of where all birds have been found in Bulgaria, drawn above the map, near your latest record (zoomed in, so the dots show)',
-    (any('/v2/map/' in u and 'taxonKey=212' in u and 'country=BG' in u for u in CALLS),pg.evaluate("!!document.querySelector('#exmap .leaflet-gbif-pane img')"),pg.evaluate("document.getElementById('exmap')._lmap.getZoom()")), (True,True,12))
+  check('E2 a map of where all birds have been found - any country, not only Bulgaria - drawn above the map, near your latest record (zoomed in, so the dots show)',
+    (any('/v2/map/' in u and 'taxonKey=212' in u and 'country=' not in u for u in CALLS),pg.evaluate("!!document.querySelector('#exmap .leaflet-gbif-pane img')"),pg.evaluate("document.getElementById('exmap')._lmap.getZoom()")), (True,True,12))
   tap(pg);pg.wait_for_timeout(1500)
   t=pg.inner_text('#explace')
   pts=[u for u in CALLS if 'geoDistance=' in u and '0.1km' in u]
@@ -91,6 +91,15 @@ try:
   pg.click('[data-prmore]');pg.wait_for_timeout(200)
   check('E18 ...and it opens all of them, names looked up where GBIF\'s sample lacked them', (pg.locator('#explace .prw:visible').count(),pg.locator('[data-prmore]').count(),'Avis numero1044' in pg.inner_text('#explace')), (45,0,True))
   MANY[0]=False;pg.click('[data-exm="pt"]');pg.wait_for_timeout(800)
+  # ---- abroad (2026-11-28): a trip to Serbia - Изследвай opens where you are and asks GBIF about that place, not about Bulgaria ----
+  pg.evaluate("OBS.push({id:8,date:'%s',time:'09:00',place:'Нови Сад',count:'',bg:'Сврака',en:'',la:'',fam:'',note:'',h:0,s:1,p:0,beh:[],geo:'45.25170,19.83690',photo:null});save()"%T)
+  pg.click('[data-mm="real"]');pg.wait_for_timeout(500);pg.click('[data-mm="gbif"]');pg.wait_for_timeout(1500);n0=len(CALLS)
+  c=pg.evaluate("(m=>[+m.getCenter().lat.toFixed(2),+m.getCenter().lng.toFixed(2)])(document.getElementById('exmap')._lmap)")
+  tap(pg);pg.wait_for_timeout(1500)
+  occ=[u for u in CALLS[n0:] if '/v1/occurrence/search' in u]
+  check('E19 in Serbia Изследвай opens at your latest record there, and the dots, the tap and the place summary ask GBIF without „country=BG“',
+    (c,len(occ)>=3,any('country=' in u for u in occ),pg.inner_text('#explace').startswith('Розова долина · точка')), ([45.25,19.84],True,False,True))
+  pg.evaluate("OBS=OBS.filter(o=>o.id!==8);save()")
   pg.click('[data-mm="real"]');pg.wait_for_timeout(800)
   check('E10 the personal map is still there as before', pg.locator('#lmap').count(), 1)
   check('E11 no page errors', errs, [])

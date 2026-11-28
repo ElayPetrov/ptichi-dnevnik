@@ -13,7 +13,7 @@ Everything sits in this one folder, and GitHub Pages publishes it as it is from 
 - The database: `setup.sql` sets up sharing and sync. Safe to re-run in the Supabase SQL editor.
 - The species list: built into `index.html` (`SPL`). 268 species from BSPB's Определител (Bulgarian and Latin names), with the Latin name checked against Wikipedia's „List of birds of Bulgaria“ (IOC 9.2), which also gives the English name and the family. It suggests names, fills empty fields, and links names that belong to one species when counting; it never changes a record. `species.csv` is the same list as a spreadsheet, with BSPB's older Latin names where they differ.
 - The lessons: „🎓 Уроци“ in Видове. Their texts are in `index.html` (`COURSE`), written for Перá and checked against a field guide. After a shared start the path splits in two: „Определяне“ (general words for describing a bird, how to identify one and how to watch birds in the field - quoted word for word from two books, „Полеви определител на птиците на Европа, Северна Африка и Близкия изток“ and „Птиците в България“, each quote under its book's name; own drawings - `LTOPO`; nothing that only one book uses, such as its status signs or map colours) and „Животът на птиците“ (own texts with lessons quoted from „Птиците в България“ in „Клюнове и храна“ and „Крака и полет“, plus „Гнездене“, „Миграция“ and „Опазване“ quoted from the same book).
-- The tests: `prepare.sh`, `setup.sh`, `run_all.sh`, `sbstack.py`, `sun.js`, `sun_check.py`, `tap_test.py`, the `test_*.py` files and two test photos. 1138 automated checks and a sunrise check, built to run in a Claude sandbox; see `TESTS.md`.
+- The tests: `prepare.sh`, `setup.sh`, `run_all.sh`, `sbstack.py`, `sun.js`, `sun_check.py`, `tap_test.py`, the `test_*.py` files and two test photos. 1149 automated checks and a sunrise check, built to run in a Claude sandbox; see `TESTS.md`.
 
 The Supabase key in `index.html` is the publishable key, meant to sit in a browser. What each person can read or change is enforced by the database rules in `setup.sql`.
 
@@ -27,7 +27,7 @@ The Supabase key in `index.html` is the publishable key, meant to sit in a brows
 
 Change the cache name `V` in `sw.js` only when `sw.js` itself changes.
 
-Province outlines for the eBird export come from Apache Superset's country map of Bulgaria (Apache License 2.0), simplified.
+Province outlines for the eBird export come from Apache Superset's country map of Bulgaria (Apache License 2.0), simplified. Outside Bulgaria the country comes from GBIF's reverse geocoding (Natural Earth borders; in Serbia also the district, from GADM, as eBird's RS-00…24), asked once per place and kept on the phone.
 
 Reference photos come from Wikimedia Commons through English Wikipedia's article on each species, shown with the photographer and licence as Commons requires.
 
@@ -39,9 +39,11 @@ Backups: a weekly GitHub Actions job in a separate private repository copies the
 
 Natura 2000 bird areas (Карта → Изследвай → място): from `natura-bg.json` next to the app - the 120 bird zones (SPA) from the Ministry of Environment and Water's Natura 2000 information system (natura2000.egov.bg, „Граници на защитени зони“, bird-zone layer of 09.2024), with Bulgarian names; outer outlines plus holes over 0.5 km², simplified to about 80 m (590 KB, about 170 KB as sent). It works offline once opened and does not depend on the EEA server. If the file is missing, the app asks the EEA map service, and if that fails, the `osm` helper. To refresh it, download the ministry's archive again and convert the „Ptici“ layer the same way.
 
+Изследвай (GBIF) shows finds wherever you are — since 2026-11-28 its queries carry no „country=BG“; a species page's month chart and heat map stay Bulgarian, and so do the Natura 2000 outlines.
+
 Map tiles: Esri (satellite, topo, labels and roads over satellite) and OpenStreetMap (streets, no key; light use under the OSM tile policy — revisit before the public launch).
 
-Species list (since 2026-11-02.13): 413 species — the 268 of BSPB's guide (Определител) plus 145 from the official „List of the Birds Recorded in Bulgaria“ (BUNARCO, Acta Zoologica Bulgarica 61(1), 2009), Bulgarian names as the committee recommends, Latin and English from eBird's list for Bulgaria (Clements); variants from Bulgarian Wikipedia and the Ministry of Environment's lists are kept as alternative names; 73 accidental visitors are marked rare.
+Species list (since 2026-11-28): 423 species — the 268 of BSPB's guide (Определител) plus 145 from the official „List of the Birds Recorded in Bulgaria“ (BUNARCO, Acta Zoologica Bulgarica 61(1), 2009), Bulgarian names as the committee recommends, Latin and English from eBird's list for Bulgaria (Clements); variants from Bulgarian Wikipedia and the Ministry of Environment's lists are kept as alternative names; plus 10 rarities recorded since (BUNARCO's Report No. 1 and first records up to 2025). Three more recorded in Bulgaria — Голяма гургулица, Ръждивоопашата сврачка and Науманов дрозд — stand apart: they record, search and show their cards like any bird, but sit in their own fold at the bottom of „Всички“ („Извън списъка“), outside the count and Дървото. The Bulgarian names of these 13 come from „Полеви определител на птиците на Европа, Северна Африка и Близкия изток“, their Latin and English names from Wikipedia's list for Bulgaria (IOC). 86 accidental visitors are marked rare.
 
 Phone notifications (since 2026-11-03.4): one-time Supabase setup in SETUP-PUSH.md (SQL `2026-11-03-push.sql`, Edge Function `supabase/functions/push`).
 

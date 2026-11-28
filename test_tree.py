@@ -41,7 +41,7 @@ try:
   check('T1 „Видове“ has a third sub-tab, „🌳 Дървото“', pg.evaluate("[...document.querySelectorAll('[data-lifeall]')].map(b=>b.textContent)")[2], '🌳 Дървото')
   pg.click('[data-lifeall="2"]');pg.wait_for_timeout(1500)
   lv=lambda f:pg.evaluate(f"Object.values(TRM._layers).filter(l=>l.options&&l.options.leaf{f}).length")
-  check('T2 a leaf for every species in Перá’s list — your sure species lit (the „?“ one isn’t)', (lv(''),lv('&&l.options.seen')), (413,3))
+  check('T2 a leaf for every species in Перá’s list (423 - the 3 kept apart have none) — your sure species lit (the „?“ one isn’t)', (lv(''),lv('&&l.options.seen')), (423,3))
   check('T3 order names in Bulgarian from Wikipedia; Latin where Wikipedia has none', ('Врабчоподобни' in pg.evaluate("[...document.querySelectorAll('.tlo')].map(x=>x.textContent)"),pg.evaluate("[...document.querySelectorAll('.tlo')].some(x=>/formes$/.test(x.textContent))")), (True,True))
   n0=pg.locator('.tls').count();pg.evaluate("TRM.setZoom(TRM._z0+2.5,{animate:false}),0");pg.wait_for_timeout(500)
   check('T4 species names appear only when zoomed in', (n0,pg.locator('.tls').count()>0), (0,True))
